@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Floyd-Warshall Algorithm Visualizer — All-Pairs Shortest Paths</title>
+    <meta name="description"
+        content="Interactive step-by-step visualization of the Floyd-Warshall All-Pairs Shortest Paths algorithm with educational content, complexity analysis, and DP paradigm demonstration.">
+    <style>
+/* Custom palette: violet primary, cyan path, orange pseudo-active */
+/* ======= RESET & BASE ======= */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0
+}
+
+html {
+    font-size: 14.5px;
+    scroll-behavior: smooth
+}
+
+body {
+    font-family: 'Tahoma', 'Verdana', 'Geneva', sans-serif;
+    background: #09090b;
+    color: #e2e8f0;
+    line-height: 1.55;
+    min-height: 100vh
+}
+
+code {
+    font-family: 'Consolas', 'Courier New', monospace;
+    background: rgba(139, 34, 104, .15);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: .92em
+}
+
+h3 {
+    margin: 0
+}
+
+h4 {
+    margin: 0 0 4px
+}
+
+/* ======= OVERVIEW ======= */
+.overview-section {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 10px 20px 0
+}
+
+.overview-toggle {
+    background: linear-gradient(135deg, #18181b, #27272a);
+    border: 1px solid #3f3f46;
+    color: #e2e8f0;
+    width: 100%;
+    text-align: left;
+    padding: 12px 18px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .2s
+}
+
+.overview-toggle:hover {
+    background: #27272a
+}
+
+.toggle-icon {
+    display: inline-block;
+    transition: transform .25s
+}
+
+.overview-section.collapsed .toggle-icon {
+    transform: rotate(-90deg)
+}
+
+.overview-content {
+    overflow: hidden;
+    max-height: 600px;
+    transition: max-height .35s ease, opacity .3s;
+    opacity: 1
+}
+
+.overview-section.collapsed .overview-content {
+    max-height: 0;
+    opacity: 0
+}
+
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    padding: 14px 0 6px
+}
+
+.key-concept-box {
+    background: #18181b;
+    border: 1px solid #27272a;
+    border-radius: 10px;
+    padding: 14px 18px
+}
+
+.key-concept-box h3,
+.key-concept-box h4 {
+    color: #c26da8;
+    margin-bottom: 6px
+}
+
+.key-concept-box p {
+    font-size: .93rem;
+    color: #cbd5e1
+}
+
+.highlight-box {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, .07)
+}
+
+/* ======= LEGEND ======= */
+.color-legend {
+    max-width: 1480px;
+    margin: 8px auto;
+    padding: 0 20px
+}
+
+.color-legend h4 {
+    font-size: .88rem;
+    color: #94a3b8;
+    margin-bottom: 4px
+}
+
+.legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .82rem;
+    color: #94a3b8
+}
+
+.legend-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid #444;
+    flex-shrink: 0
+}
+
+/* ======= MAIN LAYOUT ======= */
+.main-container {
+    max-width: 1480px;
+    margin: 10px auto;
+    padding: 0 20px;
+    display: flex;
+    gap: 18px
+}
+
+.left-panel {
+    width: 420px;
+    min-width: 380px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px
+}
+
+.right-panel {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px
+}
+
+/* ======= PANEL SECTIONS ======= */
+.panel-section {
+    background: linear-gradient(145deg, #18181b, #1c1c22);
+    border: 1px solid #27272a;
+    border-radius: 12px;
+    padding: 16px;
+    transition: box-shadow .2s
+}
+
+.panel-section:hover {
+    box-shadow: 0 0 20px rgba(139, 34, 104, .08)
+}
+
+.section-title {
+    font-size: .95rem;
+    font-weight: 600;
+    color: #c26da8;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px
+}
+
+.k-label {
+    font-size: .82rem;
+    color: #f59e0b;
+    font-weight: 400
+}
+
+/* ======= INPUTS ======= */
+.graph-input {
+    width: 100%;
+    background: #09090b;
+    border: 1px solid #3f3f46;
+    border-radius: 8px;
+    color: #e2e8f0;
+    padding: 10px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: .88rem;
+    resize: vertical;
+    transition: border-color .2s
+}
+
+.graph-input:focus {
+    outline: none;
+    border-color: #8b2268
+}
+
+.preset-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0
+}
+
+/* ======= BUTTONS ======= */
+.btn {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    color: #e2e8f0
+}
+
+.btn:disabled {
+    opacity: .4;
+    cursor: not-allowed
+}
+
+.btn-preset {
+    background: #27272a;
+    border: 1px solid #3f3f46
+}
+
+.btn-preset:hover:not(:disabled) {
+    background: #3f3f46
+}
+
+.btn-worst {
+    border-color: #f59e0b;
+    color: #f59e0b
+}
+
+.btn-worst:hover {
+    background: rgba(245, 158, 11, .15)
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #8b2268, #c26da8);
+    color: #fff;
+    width: 100%;
+    margin-top: 4px
+}
+
+.btn-primary:hover:not(:disabled) {
+    filter: brightness(1.15)
+}
+
+.btn-control {
+    background: #27272a;
+    flex: 1;
+    text-align: center
+}
+
+.btn-control:hover:not(:disabled) {
+    background: #3f3f46
+}
+
+.playback-controls {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap
+}
+
+/* ======= SPEED & STEP ======= */
+.speed-control {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: .85rem;
+    color: #94a3b8
+}
+
+.speed-control input[type=range] {
+    flex: 1;
+    accent-color: #8b2268;
+    height: 6px
+}
+
+.step-counter {
+    margin-top: 6px;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #c26da8;
+    letter-spacing: .5px
+}
+
+/* ======= COUNTERS ======= */
+.counters {
+    display: flex;
+    gap: 20px
+}
+
+.counter-item {
+    font-size: .9rem
+}
+
+.counter-label {
+    color: #94a3b8
+}
+
+.counter-value {
+    color: #10b981;
+    font-weight: 700;
+    font-size: 1.05rem
+}
+
+/* ======= PSEUDOCODE ======= */
+.pseudocode-section {
+    max-height: 280px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column
+}
+
+.pseudocode-panel {
+    flex: 1;
+    overflow-y: auto;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: .88rem;
+    scrollbar-width: thin;
+    scrollbar-color: #333 transparent
+}
+
+.pseudo-line {
+    display: flex;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background .2s, color .2s;
+    cursor: help;
+    position: relative;
+    white-space: pre
+}
+
+.pseudo-line:hover {
+    background: rgba(139, 34, 104, .1)
+}
+
+.pseudo-line.active {
+    background: rgba(249, 115, 22, .2);
+    color: #fed7aa;
+    font-weight: 700
+}
+
+.line-num {
+    color: #52525b;
+    min-width: 18px;
+    text-align: right;
+    user-select: none
+}
+
+.pseudo-line .code {
+    color: #cbd5e1
+}
+
+.pseudo-line.active .code {
+    color: #fed7aa
+}
+
+/* tooltip */
+.pseudo-line[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 100%;
+    top: 0;
+    background: #18181b;
+    border: 1px solid #8b2268;
+    color: #e2e8f0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: .8rem;
+    width: 260px;
+    z-index: 20;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 1.4;
+    pointer-events: none;
+    white-space: normal;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .4)
+}
+
+/* ======= STEP EXPLANATION ======= */
+.step-explanation {
+    font-size: .9rem;
+    color: #cbd5e1;
+    min-height: 40px;
+    padding: 8px;
+    background: #09090b;
+    border-radius: 8px;
+    border: 1px solid #27272a;
+    line-height: 1.5
+}
+
+/* ======= GRAPH SVG ======= */
+.graph-container {
+    background: #050507;
+    border-radius: 10px;
+    border: 1px solid #27272a;
+    overflow: hidden
+}
+
+#graph-svg {
+    width: 100%;
+    height: auto;
+    min-height: 200px
+}
+
+.node-circle {
+    fill: #18181b;
+    stroke: #8b2268;
+    stroke-width: 2;
+    transition: fill .25s, stroke .25s
+}
+
+.node-circle.highlight-k {
+    fill: #8b2268;
+    stroke: #c26da8
+}
+
+.node-circle.highlight-path {
+    fill: #06b6d4;
+    stroke: #22d3ee
+}
+
+.node-label {
+    fill: #e2e8f0;
+    font-size: 14px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none
+}
+
+.edge-line {
+    stroke: #52525b;
+    stroke-width: 1.8;
+    transition: stroke .25s, stroke-width .25s
+}
+
+.edge-line.highlight-path {
+    stroke: #06b6d4;
+    stroke-width: 3
+}
+
+.edge-weight {
+    fill: #94a3b8;
+    font-size: 11px;
+    text-anchor: middle;
+    dominant-baseline: central
+}
+
+/* ======= MATRICES ======= */
+.matrix-container {
+    overflow-x: auto;
+    padding: 4px 0
+}
+
+.matrix-table {
+    border-collapse: collapse;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: .85rem;
+    width: auto
+}
+
+.matrix-table th {
+    background: #18181b;
+    color: #c26da8;
+    padding: 6px 10px;
+    text-align: center;
+    font-weight: 600;
+    border: 1px solid #27272a;
+    position: sticky;
+    top: 0
+}
+
+.matrix-table td {
+    padding: 6px 10px;
+    text-align: center;
+    border: 1px solid #27272a;
+    transition: background .25s, color .25s, transform .15s
+}
+
+.matrix-table td.cell-default {
+    background: #18181b;
+    color: #e2e8f0
+}
+
+.matrix-table td.cell-inf {
+    background: rgba(239, 68, 68, .1);
+    color: #f87171
+}
+
+.matrix-table td.cell-comparing {
+    background: rgba(245, 158, 11, .2);
+    color: #fbbf24;
+    transform: scale(1.05)
+}
+
+.matrix-table td.cell-updated {
+    background: rgba(16, 185, 129, .2);
+    color: #34d399;
+    transform: scale(1.08)
+}
+
+.matrix-table td.cell-k-row,
+.matrix-table td.cell-k-col {
+    background: rgba(139, 34, 104, .12)
+}
+
+.matrix-table td.cell-path {
+    background: rgba(6, 182, 212, .2);
+    color: #22d3ee
+}
+
+.matrix-table .row-header {
+    background: #18181b;
+    color: #c26da8;
+    font-weight: 600;
+    position: sticky;
+    left: 0
+}
+
+/* ======= HISTORY ======= */
+.history-container {
+    max-height: 220px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #333 transparent
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .82rem
+}
+
+.history-table th {
+    background: #18181b;
+    color: #c26da8;
+    padding: 5px 8px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    border-bottom: 2px solid #3f3f46
+}
+
+.history-table td {
+    padding: 5px 8px;
+    text-align: center;
+    border-bottom: 1px solid #18181b
+}
+
+.history-table tr {
+    cursor: pointer;
+    transition: background .2s
+}
+
+.history-table tr:hover {
+    background: rgba(139, 34, 104, .1)
+}
+
+.history-table tr.relaxed {
+    background: rgba(16, 185, 129, .08)
+}
+
+.history-table tr.no-change {
+    background: transparent
+}
+
+.history-table tr.active-row {
+    background: rgba(249, 115, 22, .15);
+    outline: 1px solid #f97316
+}
+
+/* ======= PATH RECONSTRUCTION ======= */
+.path-recon-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 8px 0
+}
+
+.path-recon-controls label {
+    font-size: .88rem;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 6px
+}
+
+.path-recon-controls select {
+    background: #0f0f1a;
+    border: 1px solid #333;
+    color: #e2e8f0;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: .88rem
+}
+
+.path-result {
+    margin-top: 8px;
+    padding: 10px;
+    background: #09090b;
+    border-radius: 8px;
+    border: 1px solid #27272a;
+    min-height: 30px;
+    font-size: .9rem;
+    color: #cbd5e1
+}
+
+/* ======= DP SECTION ======= */
+.dp-section-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px
+}
+
+.dp-recurrence {
+    font-size: 1rem;
+    text-align: center;
+    margin: 6px 0
+}
+
+.dp-recurrence code {
+    font-size: 1rem;
+    background: rgba(139, 34, 104, .12);
+    padding: 6px 14px;
+    border-radius: 6px
+}
+
+.dp-progress h4 {
+    color: #94a3b8;
+    font-size: .9rem;
+    margin-bottom: 6px
+}
+
+.dp-k-bar {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap
+}
+
+.dp-k-bar .k-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: #18181b;
+    border: 1px solid #3f3f46;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .78rem;
+    font-weight: 700;
+    color: #52525b;
+    transition: all .25s
+}
+
+.dp-k-bar .k-dot.done {
+    background: rgba(16, 185, 129, .15);
+    border-color: #10b981;
+    color: #10b981
+}
+
+.dp-k-bar .k-dot.current {
+    background: rgba(139, 34, 104, .25);
+    border-color: #8b2268;
+    color: #c26da8;
+    transform: scale(1.15)
+}
+
+/* ======= COMPLEXITY CHART ======= */
+.complexity-chart-controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin: 8px 0;
+    flex-wrap: wrap
+}
+
+.complexity-chart-controls label {
+    font-size: .88rem;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 6px
+}
+
+.complexity-chart-controls input[type=number] {
+    background: #0f0f1a;
+    border: 1px solid #333;
+    color: #e2e8f0;
+    padding: 4px 8px;
+    border-radius: 6px;
+    width: 65px;
+    font-size: .88rem
+}
+
+#complexity-chart {
+    width: 100%;
+    border-radius: 8px;
+    background: #050507;
+    border: 1px solid #27272a;
+    margin-top: 4px
+}
+
+.chart-note {
+    font-size: .78rem;
+    color: #64748b;
+    margin-top: 4px
+}
+
+.complexity-info p {
+    font-size: .9rem;
+    color: #cbd5e1
+}
+
+.clo-section {
+    border-color: #333
+}
+
+.clo-desc {
+    font-size: .88rem;
+    color: #94a3b8;
+    margin-bottom: 6px
+}
+
+/* ======= RESPONSIVE ======= */
+@media(max-width:980px) {
+    .main-container {
+        flex-direction: column
+    }
+
+    .left-panel {
+        width: 100%;
+        min-width: 0
+    }
+
+    .overview-grid {
+        grid-template-columns: 1fr
+    }
+
+    .pseudo-line[data-tip]:hover::after {
+        left: 0;
+        top: 100%;
+        width: 220px
+    }
+
+    .legend-items {
+        gap: 8px 14px
+    }
+}
+
+/* ======= SITE HEADER ======= */
+.site-header {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 18px 20px 10px;
+    text-align: center
+}
+.site-header h1 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #f59e0b, #fbbf24, #f97316);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+    margin: 0
+}
+.site-header .subtitle {
+    font-size: .88rem;
+    color: #64748b;
+    margin-top: 4px;
+    font-weight: 400
+}
+    </style>
+</head>
+
+<body>
+
+    <!-- SITE HEADER -->
+    <header class="site-header">
+        <h1>Floyd-Warshall Visualiser</h1>
+        <p class="subtitle">Interactive All-Pairs Shortest Paths Algorithm</p>
+    </header>
+
+    <!-- COLLAPSIBLE OVERVIEW -->
+    <section id="overview-section" class="overview-section">
+        <button id="overview-toggle" class="overview-toggle" aria-expanded="true">
+            <span class="toggle-icon">▼</span> Algorithm Overview
+        </button>
+        <div id="overview-content" class="overview-content">
+            <div class="overview-grid">
+                <div class="key-concept-box">
+                    <h3>What is Floyd-Warshall?</h3>
+                    <p>The Floyd-Warshall algorithm computes the <strong>shortest paths between all pairs of
+                            vertices</strong> in a weighted graph. Unlike Dijkstra's (single-source), it solves the
+                        all-pairs problem in one pass.</p>
+                </div>
+                <div class="key-concept-box">
+                    <h3>How Does It Work?</h3>
+                    <p>It considers each vertex <em>k</em> as a potential intermediate node. For every pair (i, j), it
+                        checks if going through <em>k</em> gives a shorter path:
+                        <code>d[i][j] = min(d[i][j], d[i][k] + d[k][j])</code></p>
+                </div>
+                <div class="key-concept-box highlight-box">
+                    <h3>Negative Weights</h3>
+                    <p>Floyd-Warshall <strong>handles negative edge weights</strong> correctly, but it <strong>cannot
+                            handle negative-weight cycles</strong>. If a negative cycle exists, shortest paths are
+                        undefined (can be made arbitrarily small).</p>
+                </div>
+                <div class="key-concept-box">
+                    <h3>Dynamic Programming</h3>
+                    <p>This algorithm is a classic example of <strong>Dynamic Programming</strong>. The DP state is the
+                        shortest path using only vertices {1…k} as intermediaries. Each stage builds on the previous.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- COLOR LEGEND -->
+    <div id="color-legend" class="color-legend">
+        <h4>Color Legend</h4>
+        <div class="legend-items">
+            <div class="legend-item"><span class="legend-swatch" style="background:#2a2a3e"></span> Default cell</div>
+            <div class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span> Being compared</div>
+            <div class="legend-item"><span class="legend-swatch" style="background:#10b981"></span> Relaxed / updated
+            </div>
+            <div class="legend-item"><span class="legend-swatch" style="background:#8b2268"></span> Current k
+                (intermediate)</div>
+            <div class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span> Infinity (∞) / no
+                path</div>
+            <div class="legend-item"><span class="legend-swatch" style="background:#06b6d4"></span> Path highlight</div>
+            <div class="legend-item"><span class="legend-swatch" style="background:#f97316"></span> Pseudocode active
+                line</div>
+        </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div id="main-container" class="main-container">
+
+        <!-- LEFT PANEL: CONTROLS -->
+        <aside id="left-panel" class="left-panel">
+            <!-- Graph Input -->
+            <div class="panel-section">
+                <h3 class="section-title">Graph Input</h3>
+                <textarea id="graph-input" class="graph-input" rows="6"
+                    placeholder="Enter edges: source dest weight (one per line)&#10;Example:&#10;0 1 3&#10;1 2 1&#10;0 2 7"></textarea>
+                <div class="preset-buttons">
+                    <button id="preset-simple" class="btn btn-preset">Simple (4 nodes)</button>
+                    <button id="preset-negative" class="btn btn-preset">Negative Weights</button>
+                    <button id="preset-complex" class="btn btn-preset">Complex (6 nodes)</button>
+                    <button id="preset-worst" class="btn btn-preset btn-worst">Worst Case (dense)</button>
+                </div>
+                <button id="btn-load-graph" class="btn btn-primary">Load Graph</button>
+            </div>
+
+            <!-- Playback Controls -->
+            <div class="panel-section">
+                <h3 class="section-title">Playback</h3>
+                <div class="playback-controls">
+                    <button id="btn-build" class="btn btn-control">Build Steps</button>
+                    <button id="btn-step" class="btn btn-control" disabled>Step</button>
+                    <button id="btn-play" class="btn btn-control" disabled>Play</button>
+                    <button id="btn-pause" class="btn btn-control" disabled>Pause</button>
+                    <button id="btn-reset" class="btn btn-control">Reset</button>
+                </div>
+                <div class="speed-control">
+                    <label for="speed-slider">Speed: <span id="speed-label">1x</span></label>
+                    <input type="range" id="speed-slider" min="0.25" max="4" step="0.25" value="1">
+                </div>
+                <div class="step-counter">Step: <span id="step-current">0</span> / <span id="step-total">0</span></div>
+            </div>
+
+            <!-- Live Counters -->
+            <div class="panel-section">
+                <h3 class="section-title">Operation Counters</h3>
+                <div class="counters">
+                    <div class="counter-item"><span class="counter-label">Comparisons:</span> <span
+                            id="counter-comparisons" class="counter-value">0</span></div>
+                    <div class="counter-item"><span class="counter-label">Relaxations:</span> <span
+                            id="counter-relaxations" class="counter-value">0</span></div>
+                </div>
+            </div>
+
+            <!-- Pseudocode Panel -->
+            <div class="panel-section pseudocode-section">
+                <h3 class="section-title">Pseudocode</h3>
+                <div id="pseudocode-panel" class="pseudocode-panel">
+                    <div class="pseudo-line" data-line="1"
+                        data-tip="Initialize the distance matrix with direct edge weights, ∞ for no edge, 0 for diagonal.">
+                        <span class="line-num">1</span> <span class="code">dist[][] ← adjacency matrix</span></div>
+                    <div class="pseudo-line" data-line="2"
+                        data-tip="Initialize the predecessor matrix to track paths. pred[i][j] = i if edge (i,j) exists.">
+                        <span class="line-num">2</span> <span class="code">pred[][] ← predecessor matrix</span></div>
+                    <div class="pseudo-line" data-line="3"
+                        data-tip="Outer loop: try every vertex k as a potential intermediate vertex in the shortest path.">
+                        <span class="line-num">3</span> <span class="code">for k ← 0 to V-1:</span></div>
+                    <div class="pseudo-line" data-line="4" data-tip="Middle loop: iterate over all source vertices i.">
+                        <span class="line-num">4</span> <span class="code"> for i ← 0 to V-1:</span></div>
+                    <div class="pseudo-line" data-line="5"
+                        data-tip="Inner loop: iterate over all destination vertices j."><span class="line-num">5</span>
+                        <span class="code"> for j ← 0 to V-1:</span></div>
+                    <div class="pseudo-line" data-line="6"
+                        data-tip="Check if going via k gives a shorter path from i to j. This is the DP recurrence.">
+                        <span class="line-num">6</span> <span class="code"> if dist[i][k]+dist[k][j] &lt;
+                            dist[i][j]:</span></div>
+                    <div class="pseudo-line" data-line="7"
+                        data-tip="Update the distance to the shorter value found via k."><span class="line-num">7</span>
+                        <span class="code"> dist[i][j] ← dist[i][k]+dist[k][j]</span></div>
+                    <div class="pseudo-line" data-line="8"
+                        data-tip="Update the predecessor of j on the path from i to be the predecessor of j on the path from k.">
+                        <span class="line-num">8</span> <span class="code"> pred[i][j] ← pred[k][j]</span></div>
+                </div>
+            </div>
+
+            <!-- Step Explanation -->
+            <div class="panel-section">
+                <h3 class="section-title">Step Explanation</h3>
+                <div id="step-explanation" class="step-explanation">Load a graph and click "Build Steps" to begin.</div>
+            </div>
+        </aside>
+
+        <!-- RIGHT PANEL: VISUALIZATION -->
+        <main id="right-panel" class="right-panel">
+            <!-- SVG Graph -->
+            <div class="panel-section">
+                <h3 class="section-title">Graph Visualization</h3>
+                <div id="graph-container" class="graph-container">
+                    <svg id="graph-svg" viewBox="0 0 500 400" preserveAspectRatio="xMidYMid meet">
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#94a3b8" />
+                            </marker>
+                            <marker id="arrowhead-highlight" markerWidth="10" markerHeight="7" refX="10" refY="3.5"
+                                orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#06b6d4" />
+                            </marker>
+                        </defs>
+                        <g id="edges-group"></g>
+                        <g id="nodes-group"></g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Distance Matrix -->
+            <div class="panel-section">
+                <h3 class="section-title">Distance Matrix <span id="matrix-k-label" class="k-label"></span></h3>
+                <div id="dist-matrix-container" class="matrix-container"></div>
+            </div>
+
+            <!-- Predecessor Matrix -->
+            <div class="panel-section">
+                <h3 class="section-title">Predecessor Matrix</h3>
+                <div id="pred-matrix-container" class="matrix-container"></div>
+            </div>
+
+            <!-- History Table -->
+            <div class="panel-section">
+                <h3 class="section-title">Step History</h3>
+                <div id="history-container" class="history-container">
+                    <table id="history-table" class="history-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>k</th>
+                                <th>i</th>
+                                <th>j</th>
+                                <th>Old</th>
+                                <th>New</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PATH RECONSTRUCTION SECTION -->
+            <div class="panel-section clo-section">
+                <h3 class="section-title">Path Reconstruction (Searching)</h3>
+                <p class="clo-desc">Select source and destination below to animate shortest-path reconstruction via
+                    predecessor-matrix lookups.</p>
+                <div class="path-recon-controls">
+                    <label>Source: <select id="path-src"></select></label>
+                    <label>Dest: <select id="path-dst"></select></label>
+                    <button id="btn-reconstruct" class="btn btn-primary" disabled>Reconstruct Path</button>
+                </div>
+                <div id="path-result" class="path-result"></div>
+            </div>
+
+            <!-- DP PARADIGM SECTION -->
+            <div class="panel-section clo-section">
+                <h3 class="section-title">Dynamic Programming Paradigm</h3>
+                <div class="dp-section-content">
+                    <div class="key-concept-box">
+                        <h4>Recurrence Relation</h4>
+                        <p class="dp-recurrence">
+                            <code>d<sup>(k)</sup>[i][j] = min( d<sup>(k-1)</sup>[i][j] , d<sup>(k-1)</sup>[i][k] + d<sup>(k-1)</sup>[k][j] )</code>
+                        </p>
+                    </div>
+                    <div class="key-concept-box">
+                        <h4>Overlapping Subproblems</h4>
+                        <p>The value <code>d[i][k]</code> and <code>d[k][j]</code> are reused for <strong>every</strong>
+                            pair (i,j) in iteration k. This is why DP is efficient — shared substructure avoids
+                            redundant computation.</p>
+                    </div>
+                    <div class="dp-progress">
+                        <h4>k Progression: <span id="dp-k-progress">Not started</span></h4>
+                        <div id="dp-k-bar" class="dp-k-bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMPLEXITY ANALYSIS SECTION -->
+            <div class="panel-section clo-section">
+                <h3 class="section-title">Complexity Analysis</h3>
+                <div class="complexity-info">
+                    <div class="key-concept-box">
+                        <p><strong>Time Complexity:</strong> O(V³) — three nested loops over V vertices</p>
+                        <p><strong>Space Complexity:</strong> O(V²) — storing the V×V distance and predecessor matrices
+                        </p>
+                    </div>
+                </div>
+                <div class="complexity-chart-controls">
+                    <label>Max n: <input type="number" id="complexity-n" value="20" min="2" max="100" step="1"></label>
+                    <button id="btn-draw-complexity" class="btn btn-primary">Draw Chart</button>
+                </div>
+                <canvas id="complexity-chart" width="700" height="350"></canvas>
+                <p class="chart-note">Orange = Floyd-Warshall O(n³) · Blue = Dijkstra V times O(V(V+E)log V) on dense
+                    graph · X = n (vertices) · Y = operations</p>
+                <div class="key-concept-box highlight-box" style="margin-top:10px">
+                    <h4>Worst Case</h4>
+                    <p>The worst case for Floyd-Warshall is a <strong>dense (complete) graph</strong> with V(V-1) edges.
+                        Even so, the complexity remains O(V³). Use the "Worst Case (dense)" preset to load a fully
+                        connected graph. Floyd-Warshall is preferred over V×Dijkstra when the graph is dense because
+                        Dijkstra's O(V·(V+E)logV) grows faster with E≈V².</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+"use strict";
+/* ========================================================
+   Floyd-Warshall Algorithm Visualizer — app.js
+   Pure vanilla ES6+, zero dependencies
+   ======================================================== */
+
+const INF = Infinity;
+const $ = id => document.getElementById(id);
+
+/* ---------- STATE ---------- */
+let V = 0;
+let adjMatrix = [];
+let steps = [];
+let currentStep = -1;
+let playing = false;
+let playTimer = null;
+let speed = 1;
+let comparisons = 0;
+let relaxations = 0;
+let nodePositions = [];
+
+/* ---------- PRESETS ---------- */
+const PRESETS = {
+    simple: `0 1 3\n0 3 7\n1 0 8\n1 2 2\n2 0 5\n2 3 1\n3 0 2`,
+    negative: `0 1 1\n0 2 10\n1 2 3\n1 3 -5\n2 3 2\n3 2 -2`,
+    complex: `0 1 2\n0 2 6\n0 3 7\n1 2 3\n1 3 8\n1 4 5\n2 3 -2\n2 5 9\n3 5 3\n4 3 1\n4 5 2\n5 0 4`,
+    worst: (() => {
+        const n = 5; let s = '';
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) s += `${i} ${j} ${Math.floor(Math.random() * 19) + 1}\n`;
+        return s.trim();
+    })()
+};
+
+/* ---------- DOM REFS ---------- */
+const graphInput = $('graph-input');
+const btnBuild = $('btn-build');
+const btnStep = $('btn-step');
+const btnPlay = $('btn-play');
+const btnPause = $('btn-pause');
+const btnReset = $('btn-reset');
+const speedSlider = $('speed-slider');
+const speedLabel = $('speed-label');
+const stepCurrent = $('step-current');
+const stepTotal = $('step-total');
+const counterComparisons = $('counter-comparisons');
+const counterRelaxations = $('counter-relaxations');
+const stepExplanation = $('step-explanation');
+const distMatrixContainer = $('dist-matrix-container');
+const predMatrixContainer = $('pred-matrix-container');
+const historyBody = $('history-body');
+const matrixKLabel = $('matrix-k-label');
+const dpKBar = $('dp-k-bar');
+const dpKProgress = $('dp-k-progress');
+const pathSrc = $('path-src');
+const pathDst = $('path-dst');
+const btnReconstruct = $('btn-reconstruct');
+const pathResult = $('path-result');
+
+/* ==============================
+   GRAPH PARSING & SVG RENDERING
+   ============================== */
+function parseGraph(text) {
+    const lines = text.trim().split('\n').filter(l => l.trim());
+    const edges = [];
+    let maxV = 0;
+    for (const line of lines) {
+        const parts = line.trim().split(/\s+/).map(Number);
+        if (parts.length < 3 || parts.some(isNaN)) continue;
+        const [u, v, w] = parts;
+        edges.push({ u, v, w });
+        maxV = Math.max(maxV, u, v);
+    }
+    V = maxV + 1;
+    adjMatrix = Array.from({ length: V }, () => Array(V).fill(INF));
+    for (let i = 0; i < V; i++) adjMatrix[i][i] = 0;
+    for (const { u, v, w } of edges) adjMatrix[u][v] = w;
+    return edges;
+}
+
+function layoutNodes() {
+    nodePositions = [];
+    const cx = 250, cy = 200, r = Math.min(160, 60 + V * 18);
+    for (let i = 0; i < V; i++) {
+        const angle = (2 * Math.PI * i) / V - Math.PI / 2;
+        nodePositions.push({ x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) });
+    }
+}
+
+function renderGraph(edges) {
+    layoutNodes();
+    const eg = $('edges-group');
+    const ng = $('nodes-group');
+    eg.innerHTML = '';
+    ng.innerHTML = '';
+    const nodeRadius = 20;
+    for (const { u, v, w } of edges) {
+        const p1 = nodePositions[u], p2 = nodePositions[v];
+        const dx = p2.x - p1.x, dy = p2.y - p1.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const ux = dx / dist, uy = dy / dist;
+        const x1 = p1.x + ux * nodeRadius, y1 = p1.y + uy * nodeRadius;
+        const x2 = p2.x - ux * (nodeRadius + 10), y2 = p2.y - uy * (nodeRadius + 10);
+        // offset for bidirectional
+        const ox = -uy * 4, oy = ux * 4;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1 + ox); line.setAttribute('y1', y1 + oy);
+        line.setAttribute('x2', x2 + ox); line.setAttribute('y2', y2 + oy);
+        line.classList.add('edge-line');
+        line.id = `edge-${u}-${v}`;
+        line.setAttribute('marker-end', 'url(#arrowhead)');
+        eg.appendChild(line);
+        // weight label
+        const tx = (x1 + x2) / 2 + ox * 2.5, ty = (y1 + y2) / 2 + oy * 2.5;
+        const wt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        wt.setAttribute('x', tx); wt.setAttribute('y', ty);
+        wt.classList.add('edge-weight');
+        wt.textContent = w;
+        eg.appendChild(wt);
+    }
+    for (let i = 0; i < V; i++) {
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', nodePositions[i].x); c.setAttribute('cy', nodePositions[i].y);
+        c.setAttribute('r', nodeRadius); c.classList.add('node-circle'); c.id = `node-${i}`;
+        ng.appendChild(c);
+        const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        t.setAttribute('x', nodePositions[i].x); t.setAttribute('y', nodePositions[i].y);
+        t.classList.add('node-label'); t.textContent = i;
+        ng.appendChild(t);
+    }
+}
+
+/* ==============================
+   MATRIX RENDERING
+   ============================== */
+function fmt(val) { return val === INF ? '∞' : val; }
+
+function renderMatrix(container, matrix, cellClasses) {
+    let html = '<table class="matrix-table"><thead><tr><th></th>';
+    for (let j = 0; j < V; j++) html += `<th>${j}</th>`;
+    html += '</tr></thead><tbody>';
+    for (let i = 0; i < V; i++) {
+        html += `<tr><td class="row-header">${i}</td>`;
+        for (let j = 0; j < V; j++) {
+            const val = matrix[i][j];
+            const cls = (cellClasses && cellClasses[i] && cellClasses[i][j]) || (val === INF ? 'cell-inf' : 'cell-default');
+            html += `<td class="${cls}">${fmt(val)}</td>`;
+        }
+        html += '</tr>';
+    }
+    html += '</tbody></table>';
+    container.innerHTML = html;
+}
+
+function renderPredMatrix(pred, cellClasses) {
+    let html = '<table class="matrix-table"><thead><tr><th></th>';
+    for (let j = 0; j < V; j++) html += `<th>${j}</th>`;
+    html += '</tr></thead><tbody>';
+    for (let i = 0; i < V; i++) {
+        html += `<tr><td class="row-header">${i}</td>`;
+        for (let j = 0; j < V; j++) {
+            const val = pred[i][j];
+            const cls = (cellClasses && cellClasses[i] && cellClasses[i][j]) || 'cell-default';
+            html += `<td class="${cls}">${val === -1 ? '—' : val}</td>`;
+        }
+        html += '</tr>';
+    }
+    html += '</tbody></table>';
+    predMatrixContainer.innerHTML = html;
+}
+
+/* ==============================
+   BUILD STEPS (Floyd-Warshall)
+   ============================== */
+function buildSteps() {
+    steps = [];
+    comparisons = 0;
+    relaxations = 0;
+    const dist = adjMatrix.map(r => [...r]);
+    const pred = Array.from({ length: V }, (_, i) =>
+        Array.from({ length: V }, (_, j) => (i !== j && dist[i][j] !== INF) ? i : -1)
+    );
+    // initial state
+    steps.push({ type: 'init', dist: dist.map(r => [...r]), pred: pred.map(r => [...r]), line: 2, explanation: 'Initialized distance matrix from adjacency and predecessor matrix.', k: -1, i: -1, j: -1, cmp: 0, rlx: 0 });
+    for (let k = 0; k < V; k++) {
+        steps.push({ type: 'k-start', dist: dist.map(r => [...r]), pred: pred.map(r => [...r]), line: 3, explanation: `Starting intermediate vertex k = ${k}. Will check all (i,j) pairs to see if going through vertex ${k} is shorter.`, k, i: -1, j: -1, cmp: comparisons, rlx: relaxations });
+        for (let i = 0; i < V; i++) {
+            for (let j = 0; j < V; j++) {
+                comparisons++;
+                const oldVal = dist[i][j];
+                const newVal = dist[i][k] + dist[k][j];
+                if (dist[i][k] !== INF && dist[k][j] !== INF && newVal < oldVal) {
+                    relaxations++;
+                    dist[i][j] = newVal;
+                    pred[i][j] = pred[k][j];
+                    steps.push({
+                        type: 'relax', dist: dist.map(r => [...r]), pred: pred.map(r => [...r]), line: 7,
+                        explanation: `k=${k}, i=${i}, j=${j}: dist[${i}][${k}] + dist[${k}][${j}] = ${fmt(dist[i][k])} + ${fmt(dist[k][j])} = ${newVal}. Old value: ${fmt(oldVal)}. Since ${newVal} < ${fmt(oldVal)}, RELAXED dist[${i}][${j}] → ${newVal}.`,
+                        k, i, j, oldVal, newVal, cmp: comparisons, rlx: relaxations
+                    });
+                } else {
+                    steps.push({
+                        type: 'compare', dist: dist.map(r => [...r]), pred: pred.map(r => [...r]), line: 6,
+                        explanation: `k=${k}, i=${i}, j=${j}: dist[${i}][${k}] + dist[${k}][${j}] = ${fmt(dist[i][k])} + ${fmt(dist[k][j])} = ${dist[i][k] === INF || dist[k][j] === INF ? '∞' : dist[i][k] + dist[k][j]}. Old: ${fmt(oldVal)}. No improvement.`,
+                        k, i, j, oldVal, newVal: oldVal, cmp: comparisons, rlx: relaxations
+                    });
+                }
+            }
+        }
+    }
+    steps.push({ type: 'done', dist: dist.map(r => [...r]), pred: pred.map(r => [...r]), line: -1, explanation: `Algorithm complete! Total comparisons: ${comparisons}, relaxations: ${relaxations}.`, k: V - 1, i: -1, j: -1, cmp: comparisons, rlx: relaxations });
+}
+
+/* ==============================
+   STEP RENDERING
+   ============================== */
+function applyStep(idx) {
+    if (idx < 0 || idx >= steps.length) return;
+    currentStep = idx;
+    const s = steps[idx];
+    stepCurrent.textContent = idx + 1;
+    counterComparisons.textContent = s.cmp;
+    counterRelaxations.textContent = s.rlx;
+    stepExplanation.textContent = s.explanation;
+
+    // Matrix cell classes
+    const cc = Array.from({ length: V }, () => Array(V).fill(''));
+    const pc = Array.from({ length: V }, () => Array(V).fill(''));
+    if (s.k >= 0) {
+        matrixKLabel.textContent = `(k = ${s.k})`;
+        for (let x = 0; x < V; x++) { cc[s.k][x] = 'cell-k-row'; cc[x][s.k] = 'cell-k-col'; pc[s.k][x] = 'cell-k-row'; pc[x][s.k] = 'cell-k-col'; }
+    } else {
+        matrixKLabel.textContent = '';
+    }
+    for (let i = 0; i < V; i++) for (let j = 0; j < V; j++) {
+        if (!cc[i][j]) cc[i][j] = s.dist[i][j] === INF ? 'cell-inf' : 'cell-default';
+        if (!pc[i][j]) pc[i][j] = 'cell-default';
+    }
+    if (s.type === 'compare' && s.i >= 0) { cc[s.i][s.j] = 'cell-comparing'; }
+    if (s.type === 'relax' && s.i >= 0) { cc[s.i][s.j] = 'cell-updated'; pc[s.i][s.j] = 'cell-updated'; }
+
+    renderMatrix(distMatrixContainer, s.dist, cc);
+    renderPredMatrix(s.pred, pc);
+
+    // Pseudocode highlight
+    document.querySelectorAll('.pseudo-line').forEach(el => el.classList.remove('active'));
+    if (s.line > 0) {
+        const active = document.querySelector(`.pseudo-line[data-line="${s.line}"]`);
+        if (active) { active.classList.add('active'); active.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    }
+
+    // SVG node highlight
+    document.querySelectorAll('.node-circle').forEach(el => { el.classList.remove('highlight-k', 'highlight-path'); });
+    document.querySelectorAll('.edge-line').forEach(el => { el.classList.remove('highlight-path'); el.setAttribute('marker-end', 'url(#arrowhead)'); });
+    if (s.k >= 0) { const nk = $(`node-${s.k}`); if (nk) nk.classList.add('highlight-k'); }
+
+    // DP k-bar
+    updateDpKBar(s.k);
+    updateButtons();
+}
+
+/* ==============================
+   HISTORY TABLE
+   ============================== */
+const MAX_HISTORY = 30;
+let historyEntries = [];
+
+function addHistory(idx) {
+    const s = steps[idx];
+    if (s.type === 'init' || s.type === 'k-start' || s.type === 'done') return;
+    const entry = { idx, k: s.k, i: s.i, j: s.j, oldVal: fmt(s.oldVal), newVal: fmt(s.type === 'relax' ? s.newVal : s.oldVal), action: s.type === 'relax' ? 'Relaxed' : 'No change' };
+    historyEntries.push(entry);
+    if (historyEntries.length > MAX_HISTORY) historyEntries.shift();
+    renderHistory();
+}
+
+function renderHistory() {
+    historyBody.innerHTML = '';
+    for (const h of historyEntries) {
+        const tr = document.createElement('tr');
+        tr.className = h.action === 'Relaxed' ? 'relaxed' : 'no-change';
+        if (h.idx === currentStep) tr.classList.add('active-row');
+        tr.innerHTML = `<td>${h.idx + 1}</td><td>${h.k}</td><td>${h.i}</td><td>${h.j}</td><td>${h.oldVal}</td><td>${h.newVal}</td><td>${h.action}</td>`;
+        tr.addEventListener('click', () => { stopPlay(); applyStep(h.idx); highlightHistoryRow(h.idx); });
+        historyBody.appendChild(tr);
+    }
+    const hc = $('history-container');
+    hc.scrollTop = hc.scrollHeight;
+}
+
+function highlightHistoryRow(idx) {
+    historyBody.querySelectorAll('tr').forEach(tr => tr.classList.remove('active-row'));
+    for (const tr of historyBody.querySelectorAll('tr')) {
+        if (parseInt(tr.children[0].textContent) - 1 === idx) { tr.classList.add('active-row'); break; }
+    }
+}
+
+/* ==============================
+   DP K-BAR
+   ============================== */
+function initDpKBar() {
+    dpKBar.innerHTML = '';
+    for (let k = 0; k < V; k++) {
+        const dot = document.createElement('div');
+        dot.className = 'k-dot';
+        dot.textContent = k;
+        dpKBar.appendChild(dot);
+    }
+    dpKProgress.textContent = 'Not started';
+}
+
+function updateDpKBar(currentK) {
+    const dots = dpKBar.querySelectorAll('.k-dot');
+    dots.forEach((dot, idx) => {
+        dot.classList.remove('done', 'current');
+        if (idx < currentK) dot.classList.add('done');
+        else if (idx === currentK) dot.classList.add('current');
+    });
+    if (currentK >= 0 && currentK < V) dpKProgress.textContent = `k = ${currentK} of ${V - 1}`;
+    else if (currentK >= V - 1 && steps[currentStep]?.type === 'done') dpKProgress.textContent = 'Complete!';
+}
+
+/* ==============================
+   PLAYBACK CONTROLS
+   ============================== */
+function updateButtons() {
+    const hasSteps = steps.length > 0;
+    const atEnd = currentStep >= steps.length - 1;
+    btnStep.disabled = !hasSteps || atEnd;
+    btnPlay.disabled = !hasSteps || atEnd || playing;
+    btnPause.disabled = !playing;
+    btnReconstruct.disabled = !hasSteps || steps[steps.length - 1]?.type !== 'done' || currentStep < steps.length - 1;
+}
+
+function doStep() {
+    if (currentStep < steps.length - 1) {
+        currentStep++;
+        applyStep(currentStep);
+        addHistory(currentStep);
+    }
+    if (currentStep >= steps.length - 1) stopPlay();
+}
+
+function startPlay() {
+    if (playing) return;
+    playing = true;
+    updateButtons();
+    scheduleNext();
+}
+
+function scheduleNext() {
+    if (!playing) return;
+    const delay = 600 / speed;
+    playTimer = setTimeout(() => { doStep(); if (playing) scheduleNext(); }, delay);
+}
+
+function stopPlay() {
+    playing = false;
+    clearTimeout(playTimer);
+    updateButtons();
+}
+
+/* ==============================
+   PATH RECONSTRUCTION
+   ============================== */
+function populatePathSelects() {
+    pathSrc.innerHTML = '';
+    pathDst.innerHTML = '';
+    for (let i = 0; i < V; i++) {
+        pathSrc.innerHTML += `<option value="${i}">${i}</option>`;
+        pathDst.innerHTML += `<option value="${i}">${i}</option>`;
+    }
+    if (V > 1) pathDst.value = '1';
+}
+
+function reconstructPath() {
+    const s = parseInt(pathSrc.value);
+    const d = parseInt(pathDst.value);
+    const finalStep = steps[steps.length - 1];
+    if (!finalStep) return;
+    const dist = finalStep.dist;
+    const pred = finalStep.pred;
+    if (dist[s][d] === INF) {
+        pathResult.innerHTML = `<span style="color:#f87171">No path from ${s} to ${d} (distance = ∞)</span>`;
+        return;
+    }
+    // Reconstruct
+    const path = [];
+    let cur = d;
+    const visited = new Set();
+    while (cur !== s && cur !== -1) {
+        if (visited.has(cur)) { pathResult.innerHTML = '<span style="color:#f87171">Negative cycle detected in path!</span>'; return; }
+        visited.add(cur);
+        path.unshift(cur);
+        cur = pred[s][cur];
+    }
+    if (cur === -1) { pathResult.innerHTML = `<span style="color:#f87171">No valid path.</span>`; return; }
+    path.unshift(s);
+
+    // Animate
+    pathResult.innerHTML = `<strong>Shortest path:</strong> ${path.join(' → ')} &nbsp;|&nbsp; <strong>Distance:</strong> ${dist[s][d]}`;
+
+    // Highlight in matrices
+    const cc = Array.from({ length: V }, () => Array(V).fill(''));
+    for (let i = 0; i < V; i++) for (let j = 0; j < V; j++) cc[i][j] = dist[i][j] === INF ? 'cell-inf' : 'cell-default';
+    for (let x = 0; x < path.length - 1; x++) {
+        cc[path[x]][path[x + 1]] = 'cell-path';
+    }
+    renderMatrix(distMatrixContainer, dist, cc);
+
+    // Highlight on SVG
+    document.querySelectorAll('.node-circle').forEach(el => el.classList.remove('highlight-k', 'highlight-path'));
+    document.querySelectorAll('.edge-line').forEach(el => { el.classList.remove('highlight-path'); el.setAttribute('marker-end', 'url(#arrowhead)'); });
+    for (const n of path) { const nd = $(`node-${n}`); if (nd) nd.classList.add('highlight-path'); }
+    for (let x = 0; x < path.length - 1; x++) {
+        const ed = $(`edge-${path[x]}-${path[x + 1]}`);
+        if (ed) { ed.classList.add('highlight-path'); ed.setAttribute('marker-end', 'url(#arrowhead-highlight)'); }
+    }
+
+    // Animate pred lookups
+    const pc = Array.from({ length: V }, () => Array(V).fill('cell-default'));
+    for (let x = path.length - 1; x > 0; x--) {
+        pc[s][path[x]] = 'cell-path';
+    }
+    renderPredMatrix(finalStep.pred, pc);
+}
+
+/* ==============================
+   COMPLEXITY CHART
+   ============================== */
+function drawComplexityChart() {
+    const canvas = $('complexity-chart');
+    const ctx = canvas.getContext('2d');
+    const maxN = parseInt($('complexity-n').value) || 20;
+    const W = canvas.width, H = canvas.height;
+    const pad = { top: 30, right: 30, bottom: 40, left: 70 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#050507'; ctx.fillRect(0, 0, W, H);
+
+    // Compute data
+    const fwData = [], djData = [];
+    let maxY = 0;
+    for (let n = 2; n <= maxN; n++) {
+        const fw = n * n * n;
+        const E = n * (n - 1); // dense
+        const dj = n * (n + E) * Math.log2(n);
+        fwData.push({ n, y: fw });
+        djData.push({ n, y: dj });
+        maxY = Math.max(maxY, fw, dj);
+    }
+
+    // Axes
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.left, pad.top); ctx.lineTo(pad.left, H - pad.bottom); ctx.lineTo(W - pad.right, H - pad.bottom); ctx.stroke();
+
+    // Labels
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('n (vertices)', W / 2, H - 6);
+    ctx.save(); ctx.translate(14, H / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('Operations', 0, 0); ctx.restore();
+
+    // Ticks
+    const xScale = n => pad.left + ((n - 2) / (maxN - 2)) * plotW;
+    const yScale = y => H - pad.bottom - (y / maxY) * plotH;
+    ctx.font = '10px Consolas, monospace'; ctx.fillStyle = '#64748b';
+    for (let n = 2; n <= maxN; n += Math.max(1, Math.floor((maxN - 2) / 10))) {
+        const x = xScale(n);
+        ctx.fillText(n, x, H - pad.bottom + 14);
+        ctx.beginPath(); ctx.moveTo(x, H - pad.bottom); ctx.lineTo(x, H - pad.bottom + 4); ctx.strokeStyle = '#444'; ctx.stroke();
+    }
+
+    // Plot FW
+    ctx.beginPath(); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+    for (const p of fwData) { const x = xScale(p.n), y = yScale(p.y); fwData.indexOf(p) === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    ctx.stroke();
+
+    // Plot Dijkstra
+    ctx.beginPath(); ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2;
+    for (const p of djData) { const x = xScale(p.n), y = yScale(p.y); djData.indexOf(p) === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    ctx.stroke();
+
+    // Legend
+    ctx.font = '12px Segoe UI, sans-serif';
+    ctx.fillStyle = '#f59e0b'; ctx.fillText('● Floyd-Warshall O(n³)', pad.left + 100, pad.top + 12);
+    ctx.fillStyle = '#3b82f6'; ctx.fillText('● Dijkstra V× O(V(V+E)logV)', pad.left + 320, pad.top + 12);
+}
+
+/* ==============================
+   OVERVIEW TOGGLE
+   ============================== */
+$('overview-toggle').addEventListener('click', () => {
+    $('overview-section').classList.toggle('collapsed');
+    const expanded = !$('overview-section').classList.contains('collapsed');
+    $('overview-toggle').setAttribute('aria-expanded', expanded);
+});
+
+/* ==============================
+   EVENT WIRING
+   ============================== */
+function loadGraph() {
+    const text = graphInput.value.trim();
+    if (!text) return;
+    const edges = parseGraph(text);
+    if (V === 0) return;
+    renderGraph(edges);
+    adjMatrix = adjMatrix; // already set in parseGraph
+    distMatrixContainer.innerHTML = '';
+    predMatrixContainer.innerHTML = '';
+    steps = [];
+    currentStep = -1;
+    historyEntries = [];
+    historyBody.innerHTML = '';
+    comparisons = 0; relaxations = 0;
+    counterComparisons.textContent = '0';
+    counterRelaxations.textContent = '0';
+    stepCurrent.textContent = '0';
+    stepTotal.textContent = '0';
+    matrixKLabel.textContent = '';
+    stepExplanation.textContent = 'Graph loaded. Click "Build Steps" to generate animation steps.';
+    populatePathSelects();
+    initDpKBar();
+    renderMatrix(distMatrixContainer, adjMatrix, null);
+    const predInit = Array.from({ length: V }, (_, i) =>
+        Array.from({ length: V }, (_, j) => (i !== j && adjMatrix[i][j] !== INF) ? i : -1)
+    );
+    renderPredMatrix(predInit, null);
+    updateButtons();
+    pathResult.innerHTML = '';
+}
+
+$('btn-load-graph').addEventListener('click', loadGraph);
+$('preset-simple').addEventListener('click', () => { graphInput.value = PRESETS.simple; loadGraph(); });
+$('preset-negative').addEventListener('click', () => { graphInput.value = PRESETS.negative; loadGraph(); });
+$('preset-complex').addEventListener('click', () => { graphInput.value = PRESETS.complex; loadGraph(); });
+$('preset-worst').addEventListener('click', () => { graphInput.value = PRESETS.worst; loadGraph(); });
+
+btnBuild.addEventListener('click', () => {
+    if (V === 0) return;
+    buildSteps();
+    currentStep = -1;
+    historyEntries = [];
+    historyBody.innerHTML = '';
+    stepTotal.textContent = steps.length;
+    stepCurrent.textContent = '0';
+    stepExplanation.textContent = `${steps.length} steps built. Use Step/Play to animate.`;
+    updateButtons();
+});
+
+btnStep.addEventListener('click', () => { stopPlay(); doStep(); });
+btnPlay.addEventListener('click', startPlay);
+btnPause.addEventListener('click', stopPlay);
+btnReset.addEventListener('click', () => {
+    stopPlay();
+    currentStep = -1;
+    historyEntries = [];
+    historyBody.innerHTML = '';
+    stepCurrent.textContent = '0';
+    counterComparisons.textContent = '0';
+    counterRelaxations.textContent = '0';
+    matrixKLabel.textContent = '';
+    stepExplanation.textContent = 'Reset. Click "Build Steps" or "Step" to begin.';
+    document.querySelectorAll('.pseudo-line').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.node-circle').forEach(el => el.classList.remove('highlight-k', 'highlight-path'));
+    document.querySelectorAll('.edge-line').forEach(el => { el.classList.remove('highlight-path'); el.setAttribute('marker-end', 'url(#arrowhead)'); });
+    if (V > 0) {
+        renderMatrix(distMatrixContainer, adjMatrix, null);
+        const predInit = Array.from({ length: V }, (_, i) =>
+            Array.from({ length: V }, (_, j) => (i !== j && adjMatrix[i][j] !== INF) ? i : -1)
+        );
+        renderPredMatrix(predInit, null);
+        initDpKBar();
+    }
+    pathResult.innerHTML = '';
+    updateButtons();
+});
+
+speedSlider.addEventListener('input', () => {
+    speed = parseFloat(speedSlider.value);
+    speedLabel.textContent = speed + 'x';
+});
+
+btnReconstruct.addEventListener('click', reconstructPath);
+$('btn-draw-complexity').addEventListener('click', drawComplexityChart);
+
+// Draw complexity chart on load
+drawComplexityChart();
+
+// Load simple preset on start
+graphInput.value = PRESETS.simple;
+loadGraph();
+    </script>
+</body>
+
+</html>
