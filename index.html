@@ -762,6 +762,127 @@ h4 {
     border-color: #333
 }
 
+/* ======= ALGORITHM OVERVIEW (details/summary) ======= */
+.algo-overview {
+    background: linear-gradient(145deg, #18181b, #1c1c22);
+    border: 1px solid #27272a;
+    border-radius: 12px;
+    padding: 0;
+    transition: box-shadow .2s
+}
+
+.algo-overview:hover {
+    box-shadow: 0 0 20px rgba(139, 34, 104, .08)
+}
+
+.algo-overview > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 16px;
+    font-size: .95rem;
+    font-weight: 600;
+    color: #c26da8;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    border-radius: 12px;
+    transition: background .2s
+}
+
+.algo-overview > summary::-webkit-details-marker { display: none }
+
+.algo-overview > summary::before {
+    content: '▼';
+    display: inline-block;
+    font-size: .7rem;
+    transition: transform .25s;
+    color: #c26da8
+}
+
+.algo-overview:not([open]) > summary::before {
+    transform: rotate(-90deg)
+}
+
+.algo-overview > summary:hover {
+    background: rgba(139, 34, 104, .06)
+}
+
+.algo-overview-body {
+    padding: 0 16px 16px;
+    font-size: .88rem;
+    color: #cbd5e1;
+    line-height: 1.6
+}
+
+.algo-overview-body h4 {
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #c26da8;
+    margin: 14px 0 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(194, 109, 168, .15)
+}
+
+.algo-overview-body h4:first-child {
+    margin-top: 2px
+}
+
+.algo-overview-body p {
+    margin: 0 0 6px;
+    color: #cbd5e1
+}
+
+.algo-overview-body ol {
+    margin: 0 0 6px;
+    padding-left: 20px;
+    color: #cbd5e1
+}
+
+.algo-overview-body ol li {
+    margin-bottom: 5px
+}
+
+.algo-overview-body ol li::marker {
+    color: #f59e0b
+}
+
+.algo-overview-body .complexity-badge {
+    display: inline-block;
+    background: rgba(139, 34, 104, .12);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: .85em;
+    color: #e2e8f0
+}
+
+.algo-overview-body .preset-badge {
+    display: inline-block;
+    font-size: .68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(245, 158, 11, .12);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, .25);
+    margin-bottom: 10px
+}
+
+.algo-overview-body .highlight-note {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: rgba(245, 158, 11, .07);
+    border-left: 3px solid #f59e0b;
+    border-radius: 0 6px 6px 0;
+    font-size: .84rem;
+    color: #fbbf24
+}
+
 .clo-desc {
     font-size: .88rem;
     color: #94a3b8;
@@ -886,6 +1007,14 @@ h4 {
 
         <!-- LEFT PANEL: CONTROLS -->
         <aside id="left-panel" class="left-panel">
+            <!-- Algorithm Overview -->
+            <details class="algo-overview" open>
+                <summary>Floyd-Warshall — Overview</summary>
+                <div id="algo-overview-body" class="algo-overview-body">
+                    <!-- Content injected by JS based on active preset -->
+                </div>
+            </details>
+
             <!-- Graph Input -->
             <div class="panel-section">
                 <h3 class="section-title">Graph Input</h3>
@@ -1118,6 +1247,102 @@ const PRESETS = {
         return s.trim();
     })()
 };
+
+let activePreset = 'simple'; // tracks which preset is loaded
+
+/* ---------- PRESET-SPECIFIC OVERVIEW CONTENT ---------- */
+const OVERVIEW_CONTENT = {
+    general: {
+        badge: 'Custom Graph',
+        coreIdea: `The Floyd-Warshall algorithm finds the shortest paths between <strong>every pair of vertices</strong> in a weighted graph by systematically considering each vertex as a potential intermediate stop. At each stage <em>k</em>, it checks whether routing through vertex <em>k</em> produces a shorter path than the best previously known.`,
+        steps: [
+            `Initialise a <strong>distance matrix</strong> <code>dist[][]</code> with direct edge weights (∞ where no edge exists, 0 on the diagonal) and a <strong>predecessor matrix</strong> <code>pred[][]</code> to record the path.`,
+            `For each intermediate vertex <strong>k</strong> from 0 to V-1, iterate over every pair (i,&nbsp;j).`,
+            `Evaluate the <em>detour through k</em>: if <code>dist[i][k] + dist[k][j] &lt; dist[i][j]</code>, update <code>dist[i][j]</code> to the shorter value and set <code>pred[i][j] ← pred[k][j]</code>.`,
+            `After all V iterations, <code>dist[i][j]</code> holds the shortest-path weight and <code>pred[][]</code> can reconstruct the full path for any pair.`
+        ],
+        complexity: `<span class="complexity-badge">Time: O(V³)</span> &nbsp; <span class="complexity-badge">Space: O(V²)</span>`,
+        complexityNote: `Handles <strong>negative edge weights</strong> correctly, but <strong>cannot handle negative-weight cycles</strong> (shortest paths become undefined).`,
+        whenToUse: `Choose Floyd-Warshall over running Dijkstra from every source when you need <strong>all-pairs shortest paths</strong> on a dense graph or when edges may have <strong>negative weights</strong> — in both cases it is simpler and often faster than V&nbsp;× Dijkstra with a priority queue.`,
+        highlight: ''
+    },
+    simple: {
+        badge: 'Simple · 4 Nodes',
+        coreIdea: `This <strong>4-node directed graph</strong> with all positive weights is the ideal starting point. Floyd-Warshall will consider each of the 4 vertices as an intermediate, performing 4³ = <strong>64 comparisons</strong>. Watch how even short detours (e.g. 0→1→2→3 vs. 0→3 directly) are evaluated and updated.`,
+        steps: [
+            `The <strong>4×4 distance matrix</strong> is initialised from 7 directed edges. Cells with no direct edge are set to ∞. The <strong>predecessor matrix</strong> records the immediate source of each edge.`,
+            `<strong>k = 0</strong>: Check if routing through vertex 0 shortens any path. For instance, does going 1→0→3 (cost 8+7=15) beat the current 1→3 (∞)? If so, relax.`,
+            `<strong>k = 1, 2, 3</strong>: Repeat for each intermediate. By k = 2, the path 0→1→2→3 (cost 3+2+1=6) replaces the direct 0→3 (cost 7) — a classic multi-hop improvement.`,
+            `After 4 rounds, every cell holds the global shortest distance. Use <em>Path Reconstruction</em> below to trace any route through the predecessor matrix.`
+        ],
+        complexity: `<span class="complexity-badge">Time: O(4³) = 64 ops</span> &nbsp; <span class="complexity-badge">Space: O(4²) = 16 cells</span>`,
+        complexityNote: `All edge weights are positive, so Dijkstra could also solve this — but Floyd-Warshall does it for <strong>all 12 source-destination pairs at once</strong> in a single pass.`,
+        whenToUse: `For a 4-node graph, Floyd-Warshall is efficient and simple. With only 64 comparisons, it finds every shortest path without needing to run Dijkstra 4 separate times.`,
+        highlight: 'Try stepping through k = 2 to see how vertex 2 (with its cheap outgoing edge of weight 1 to vertex 3) unlocks shorter paths for multiple pairs.'
+    },
+    negative: {
+        badge: 'Negative Weights · 4 Nodes',
+        coreIdea: `This graph contains <strong>negative edge weights</strong> (e.g. edge 1→3 = −5, edge 3→2 = −2), making Dijkstra's algorithm <strong>invalid</strong> here. Floyd-Warshall handles negatives correctly by exhaustively considering all intermediate vertices — there is no greedy assumption to violate.`,
+        steps: [
+            `Initialise the <strong>4×4 distance matrix</strong> from 6 directed edges. Note that some weights are negative: 1→3 has weight −5 and 3→2 has weight −2. The predecessor matrix tracks origins as usual.`,
+            `<strong>k = 0</strong>: Vertex 0 bridges paths like 1→0→2 or 3→0→1. Since edges from 0 are positive, limited relaxation occurs here.`,
+            `<strong>k = 1</strong>: Vertex 1 opens the negative shortcut. Path 0→1→3 costs 1+(−5) = <strong>−4</strong>, dramatically undercutting the direct 0→3 (∞). This cascading effect is unique to negative-weight graphs.`,
+            `<strong>k = 2, 3</strong>: The chain continues — 0→1→3→2 costs 1+(−5)+(−2) = <strong>−6</strong>, far below the direct 0→2 (cost 10). After completion, verify there are no negative diagonal entries (which would indicate a negative cycle).`
+        ],
+        complexity: `<span class="complexity-badge">Time: O(4³) = 64 ops</span> &nbsp; <span class="complexity-badge">Space: O(4²) = 16 cells</span>`,
+        complexityNote: `Floyd-Warshall handles <strong>negative weights</strong> correctly. If any diagonal cell <code>dist[i][i]</code> becomes negative after completion, a <strong>negative-weight cycle</strong> exists and shortest paths are undefined.`,
+        whenToUse: `This is exactly when Floyd-Warshall shines — <strong>Dijkstra cannot be used</strong> with negative edge weights. Bellman-Ford could handle a single source, but for all-pairs shortest paths with negatives, Floyd-Warshall is the standard choice.`,
+        highlight: 'Watch the distance matrix closely during k = 1 — you will see multiple cells drop to negative values as the −5 edge creates chain reactions through the graph.'
+    },
+    complex: {
+        badge: 'Complex · 6 Nodes',
+        coreIdea: `A <strong>6-node directed graph</strong> with 12 edges including one negative weight (edge 2→3 = −2). With 6 vertices the algorithm performs 6³ = <strong>216 comparisons</strong>, making it large enough to see the DP layering effect clearly — each k-round builds on discoveries from all previous rounds.`,
+        steps: [
+            `Initialise the <strong>6×6 distance matrix</strong> (36 cells) and predecessor matrix. With 12 edges, about a third of cells start as ∞. The negative edge 2→3 (weight −2) will propagate cost reductions in later rounds.`,
+            `<strong>k = 0, 1</strong>: Early intermediates fill in 2-hop paths like 0→1→4 (cost 7) and 3→5→0→1 (cost 4+3+2=9). Each discovery is stored for future rounds.`,
+            `<strong>k = 2</strong>: Vertex 2 introduces the negative edge. Paths routed through 2→3 (−2) get cheaper — e.g. 1→2→3 drops from 1→3=8 to 1→2→3 = 3+(−2) = <strong>1</strong>. This ripples to paths ending at vertices 3 and 5.`,
+            `<strong>k = 3, 4, 5</strong>: Later rounds compound earlier reductions. The cycle 5→0→…→5 is checked but not negative. The final matrix reveals globally optimal paths, some spanning 3-4 hops across the graph.`
+        ],
+        complexity: `<span class="complexity-badge">Time: O(6³) = 216 ops</span> &nbsp; <span class="complexity-badge">Space: O(6²) = 36 cells</span>`,
+        complexityNote: `The negative edge (2→3 = −2) is handled naturally. Note that the total edge count (12) does <strong>not</strong> affect the cubic time — Floyd-Warshall always does V³ comparisons regardless of edge density.`,
+        whenToUse: `With 6 nodes, running Dijkstra 6 times would cost roughly O(6·(6+12)·log6) ≈ 190 ops — comparable to Floyd-Warshall's 216. However, the negative edge <strong>disqualifies Dijkstra entirely</strong>, making Floyd-Warshall the only correct choice here.`,
+        highlight: 'Step through k = 2 slowly and count how many cells change — the negative edge creates a cascade that touches paths you might not expect.'
+    },
+    worst: {
+        badge: 'Worst Case · Dense (Complete)',
+        coreIdea: `This is a <strong>fully connected (complete) graph</strong> with 5 nodes and 5×4 = <strong>20 directed edges</strong> — every vertex has an edge to every other. This is the worst-case scenario for Floyd-Warshall: the maximum number of initial non-∞ cells means <em>every comparison</em> involves real arithmetic, not trivial ∞ skips.`,
+        steps: [
+            `The <strong>5×5 distance matrix</strong> is almost fully populated — only the diagonal is 0, every other cell has a finite weight. The predecessor matrix is similarly dense. With random weights (1–19), many initial paths are suboptimal.`,
+            `<strong>k = 0</strong>: With 20 potential detours through vertex 0, expect several relaxations. A path like 2→0→4 may beat the direct 2→4 if edge weights align. The dense graph means few comparisons are wasted.`,
+            `<strong>k = 1, 2, 3</strong>: Each round checks all 20 off-diagonal pairs. In a dense graph, roughly 30–50% of comparisons produce relaxations because multi-hop paths frequently beat direct edges with high random weights.`,
+            `<strong>k = 4</strong>: The final round completes the algorithm. In total: 5³ = <strong>125 comparisons</strong>. Compare this to 5 × Dijkstra on a dense graph: O(5·(5+20)·log5) ≈ <strong>200 ops</strong> — Floyd-Warshall wins on dense graphs.`
+        ],
+        complexity: `<span class="complexity-badge">Time: O(5³) = 125 ops</span> &nbsp; <span class="complexity-badge">Space: O(5²) = 25 cells</span>`,
+        complexityNote: `Even at worst case, complexity remains <strong>O(V³)</strong>. The key insight: Floyd-Warshall's time is <strong>independent of edge count</strong>, while Dijkstra's grows with E. On complete graphs (E = V²), Floyd-Warshall is the better choice.`,
+        whenToUse: `This is Floyd-Warshall's strongest scenario. On dense/complete graphs, Dijkstra's O(V·(V+E)logV) approaches O(V³·logV) — strictly worse. Floyd-Warshall's flat O(V³) makes it the clear winner when most vertex pairs are connected.`,
+        highlight: 'Notice how few cells remain ∞ initially (none, in fact). Every comparison does real work — this is why dense graphs are the "worst case" in terms of computation, yet Floyd-Warshall still handles it elegantly.'
+    }
+};
+
+function updateOverview(presetKey) {
+    const data = OVERVIEW_CONTENT[presetKey] || OVERVIEW_CONTENT.general;
+    const body = $('algo-overview-body');
+    let stepsHtml = '';
+    for (const s of data.steps) stepsHtml += `<li>${s}</li>`;
+    body.innerHTML = `
+        <div class="preset-badge">${data.badge}</div>
+        <h4>Core Idea</h4>
+        <p>${data.coreIdea}</p>
+        <h4>How It Works (Step by Step)</h4>
+        <ol>${stepsHtml}</ol>
+        <h4>Complexity</h4>
+        <p>${data.complexity}</p>
+        <p>${data.complexityNote}</p>
+        <h4>When to Use</h4>
+        <p>${data.whenToUse}</p>
+        ${data.highlight ? `<div class="highlight-note">💡 ${data.highlight}</div>` : ''}
+    `;
+}
 
 /* ---------- DOM REFS ---------- */
 const graphInput = $('graph-input');
@@ -1617,11 +1842,11 @@ function loadGraph() {
     pathResult.innerHTML = '';
 }
 
-$('btn-load-graph').addEventListener('click', loadGraph);
-$('preset-simple').addEventListener('click', () => { graphInput.value = PRESETS.simple; loadGraph(); });
-$('preset-negative').addEventListener('click', () => { graphInput.value = PRESETS.negative; loadGraph(); });
-$('preset-complex').addEventListener('click', () => { graphInput.value = PRESETS.complex; loadGraph(); });
-$('preset-worst').addEventListener('click', () => { graphInput.value = PRESETS.worst; loadGraph(); });
+$('btn-load-graph').addEventListener('click', () => { updateOverview(activePreset); loadGraph(); });
+$('preset-simple').addEventListener('click', () => { graphInput.value = PRESETS.simple; activePreset = 'simple'; updateOverview('simple'); loadGraph(); });
+$('preset-negative').addEventListener('click', () => { graphInput.value = PRESETS.negative; activePreset = 'negative'; updateOverview('negative'); loadGraph(); });
+$('preset-complex').addEventListener('click', () => { graphInput.value = PRESETS.complex; activePreset = 'complex'; updateOverview('complex'); loadGraph(); });
+$('preset-worst').addEventListener('click', () => { graphInput.value = PRESETS.worst; activePreset = 'worst'; updateOverview('worst'); loadGraph(); });
 
 btnBuild.addEventListener('click', () => {
     if (V === 0) return;
@@ -1676,6 +1901,7 @@ drawComplexityChart();
 
 // Load simple preset on start
 graphInput.value = PRESETS.simple;
+updateOverview('simple');
 loadGraph();
     </script>
 </body>
